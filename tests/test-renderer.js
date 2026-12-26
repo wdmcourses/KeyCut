@@ -1,12 +1,13 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
+const os = require('os');
 const ROOT = path.join(__dirname, '..');
 const FF = process.env.KEYCUT_FFMPEG || path.join(ROOT, 'vendor', 'ffmpeg', process.platform, process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg');
 const fs = require('fs');
 const { spawnSync } = require('child_process');
 const { registerIpc } = require('../lib/ipc');
 
-const DIR = 'C:/Users/alex/AppData/Local/Temp/opencode/keycut-test';
+const DIR = path.join(os.tmpdir(), 'keycut-test');
 const SRC = path.join(DIR, 'test.mp4');
 const PROJ = path.join(DIR, 'rt.kc');
 const OUT = path.join(DIR, 'rt_out.mp4');

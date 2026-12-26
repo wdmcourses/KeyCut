@@ -1,11 +1,12 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
+const os = require('os');
 const fs = require('fs');
 const { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const { registerIpc } = require(path.join(ROOT, 'lib/ipc'));
 
-const DIR = 'C:/Users/alex/AppData/Local/Temp/opencode/keycut-panel-test';
+const DIR = path.join(os.tmpdir(), 'keycut-panel-test');
 const SRC = path.join(DIR, 'test.mp4');
 const SRC2 = path.join(DIR, 'test2.mp4');
 const SRC3 = path.join(DIR, 'test3.mp4');
@@ -15,7 +16,7 @@ const TMP = path.join(DIR, 'rt_tmp');
 function makeFixture() {
   fs.rmSync(DIR, { recursive: true, force: true });
   fs.mkdirSync(DIR, { recursive: true });
-  const ff = process.env.KEYCUT_FFMPEG || 'D:/Work/GitHub/KeyCut/vendor/ffmpeg/win32/ffmpeg.exe';
+  const ff = process.env.KEYCUT_FFMPEG || path.join(ROOT, 'vendor', 'ffmpeg', 'win32', 'ffmpeg.exe');
   for (const [p, freq] of [[SRC, 440], [SRC2, 660], [SRC3, 880]]) {
     if (!fs.existsSync(p)) {
       const res = spawnSync(ff, [

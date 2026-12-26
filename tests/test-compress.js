@@ -1,5 +1,6 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
+const os = require('os');
 const fs = require('fs');
 const { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
@@ -7,7 +8,7 @@ const { registerIpc } = require(path.join(ROOT, 'lib/ipc'));
 const { compressArgs, scaleArgs, NVENC_PHASES, X264_PHASES, AMF_PHASES, QSV_PHASES, resolveEncoder } = require(path.join(ROOT, 'lib/export'));
 const { renderWaveformPng } = require(path.join(ROOT, 'lib/waveform'));
 
-const DIR = 'C:/Users/alex/AppData/Local/Temp/opencode/keycut-compress-test';
+const DIR = path.join(os.tmpdir(), 'keycut-compress-test');
 const SRC = path.join(DIR, 'src.mp4');
 const OUT_NVENC = path.join(DIR, 'out_nvenc.mp4');
 const OUT_X264 = path.join(DIR, 'out_x264.mp4');

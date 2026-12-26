@@ -1,15 +1,16 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
+const os = require('os');
 const ROOT = path.join(__dirname, '..');
 const fs = require('fs');
 const { spawnSync } = require('child_process');
 const { registerIpc } = require('../lib/ipc');
 
-const DIR = 'C:/Users/alex/AppData/Local/Temp/opencode/keycut-mute-test';
+const DIR = path.join(os.tmpdir(), 'keycut-mute-test');
 const A = path.join(DIR, 'a.mp4');
 const B = path.join(DIR, 'b.mp4');
 const TMP = path.join(DIR, 'rt_tmp');
-const FF = 'D:/Work/GitHub/KeyCut/vendor/ffmpeg/win32/ffmpeg.exe';
+const FF = process.env.KEYCUT_FFMPEG || path.join(ROOT, 'vendor', 'ffmpeg', 'win32', 'ffmpeg.exe');
 
 function makeFixture(p, dur, freq) {
   if (!fs.existsSync(p)) {

@@ -1,9 +1,10 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
+const os = require('os');
 const ROOT = path.join(__dirname, '..');
 const { registerIpc } = require('../lib/ipc');
 
-const DIR = 'C:/Users/alex/AppData/Local/Temp/opencode/keycut-test';
+const DIR = path.join(os.tmpdir(), 'keycut-test');
 
 let pass = 0, fail = 0;
 const check = (name, cond) => { if (cond) { pass++; console.log('  PASS', name); } else { fail++; console.log('  FAIL', name); } };
