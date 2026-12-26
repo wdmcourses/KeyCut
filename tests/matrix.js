@@ -5,7 +5,7 @@ const { spawnSync } = require('child_process');
 
 const ROOT = path.join(__dirname, '..');
 const FF = path.join(ROOT, 'vendor', 'ffmpeg', 'win32', 'ffmpeg.exe');
-const WORK = 'C:/Users/alex/AppData/Local/Temp/opencode/keycut-matrix';
+const WORK = path.join(os.tmpdir(), 'keycut-matrix');
 const FX = path.join(WORK, 'fx');
 const TMP = path.join(WORK, 'tmp');
 fs.mkdirSync(FX, { recursive: true });

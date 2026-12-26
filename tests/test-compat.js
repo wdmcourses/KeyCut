@@ -1,18 +1,19 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
+const os = require('os');
 const ROOT = path.join(__dirname, '..');
 const fs = require('fs');
 const { spawnSync } = require('child_process');
 const { registerIpc } = require('../lib/ipc');
 
-const DIR = 'C:/Users/alex/AppData/Local/Temp/opencode/keycut-compat-test';
+const DIR = path.join(os.tmpdir(), 'keycut-compat-test');
 const SRC = path.join(DIR, 'compat-src.mp4');
 const TMP = path.join(DIR, 'rt_tmp');
 
 function makeFixture() {
   if (!fs.existsSync(SRC)) {
     fs.mkdirSync(DIR, { recursive: true });
-    const ff = 'D:/Work/GitHub/KeyCut/vendor/ffmpeg/win32/ffmpeg.exe';
+    const ff = process.env.KEYCUT_FFMPEG || path.join(ROOT, 'vendor', 'ffmpeg', 'win32', 'ffmpeg.exe');
     const res = spawnSync(ff, [
       '-y', '-v', 'error',
       '-f', 'lavfi', '-i', 'testsrc2=size=640x360:rate=30:duration=12',

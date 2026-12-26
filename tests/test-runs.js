@@ -1,5 +1,6 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
+const os = require('os');
 const ROOT = path.join(__dirname, '..');
 const { registerIpc } = require(path.join(ROOT, 'lib/ipc'));
 
@@ -9,7 +10,7 @@ const check = (name, cond, d) => { if (cond) { pass++; console.log('  PASS', nam
 app.whenReady().then(async () => {
   const watchdog = setTimeout(() => { console.log('\nTEST TIMEOUT after 60s'); app.exit(1); }, 60000);
   let win;
-  registerIpc(() => win, ROOT, path.join('C:/Users/alex/AppData/Local/Temp/opencode/keycut-runs-test', 'rt_tmp'));
+  registerIpc(() => win, ROOT, path.join(os.tmpdir(), 'keycut-runs-test', 'rt_tmp'));
   ipcMain.handle('get-open-file', () => null);
   ipcMain.handle('file:renameLocked', async () => ({ ok: false, error: 'n/a' }));
   win = new BrowserWindow({ width: 1280, height: 800, show: false, webPreferences: { preload: path.join(ROOT, 'preload.js'), contextIsolation: true } });

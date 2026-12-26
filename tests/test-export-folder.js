@@ -1,11 +1,12 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
+const os = require('os');
 const fs = require('fs');
 const { spawnSync } = require('child_process');
-const ROOT = 'D:/Work/GitHub/KeyCut';
+const ROOT = path.join(__dirname, '..');
 const { registerIpc } = require(path.join(ROOT, 'lib/ipc'));
 
-const DIR = 'C:/Users/alex/AppData/Local/Temp/keycut-export-folder';
+const DIR = path.join(os.tmpdir(), 'keycut-export-folder');
 fs.rmSync(DIR, { recursive: true, force: true });
 fs.mkdirSync(DIR, { recursive: true });
 const SRC = path.join(DIR, 'test.mp4');
@@ -14,7 +15,7 @@ const OUTDIR = path.join(DIR, 'out');
 fs.mkdirSync(OUTDIR, { recursive: true });
 const PROJ = path.join(DIR, 'proj.kc');
 
-const ff = 'D:/Work/GitHub/KeyCut/vendor/ffmpeg/win32/ffmpeg.exe';
+const ff = process.env.KEYCUT_FFMPEG || path.join(ROOT, 'vendor', 'ffmpeg', 'win32', 'ffmpeg.exe');
 function makeVideo(p, dur) {
   const res = spawnSync(ff, ['-y', '-v', 'error', '-f', 'lavfi', '-i', 'testsrc2=size=640x360:rate=30:duration=' + dur, '-f', 'lavfi', '-i', 'sine=frequency=440:duration=' + dur, '-c:v', 'libx264', '-g', '15', '-keyint_min', '15', '-c:a', 'aac', '-shortest', p]);
   if (res.status !== 0) { console.error('gen fail', res.stderr.toString()); process.exit(1); }

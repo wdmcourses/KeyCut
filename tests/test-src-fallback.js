@@ -1,11 +1,12 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
+const os = require('os');
 const fs = require('fs');
 const { spawnSync } = require('child_process');
 const ROOT = path.join(__dirname, '..');
 const { registerIpc } = require(path.join(ROOT, 'lib/ipc'));
 
-const DIR = 'C:/Users/alex/AppData/Local/Temp/opencode/keycut-src-fallback-test';
+const DIR = path.join(os.tmpdir(), 'keycut-src-fallback-test');
 const SRC = path.join(DIR, 'test.mp4');
 const RELOK = path.join(DIR, 'reload.kc');
 const RELBAD_ABSOK = path.join(DIR, 'relbad_absok.kc');
@@ -15,7 +16,7 @@ const SAVE_OUT = path.join(DIR, 'saved.kc');
 function makeFixture() {
   fs.mkdirSync(DIR, { recursive: true });
   if (!fs.existsSync(SRC)) {
-    const ff = process.env.KEYCUT_FFMPEG || 'D:/Work/GitHub/KeyCut/vendor/ffmpeg/win32/ffmpeg.exe';
+    const ff = process.env.KEYCUT_FFMPEG || path.join(ROOT, 'vendor', 'ffmpeg', 'win32', 'ffmpeg.exe');
     const res = spawnSync(ff, [
       '-y', '-v', 'error',
       '-f', 'lavfi', '-i', 'testsrc2=size=640x360:rate=30:duration=10',

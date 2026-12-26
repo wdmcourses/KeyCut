@@ -1,10 +1,11 @@
 const { app, BrowserWindow, ipcMain } = require('electron');
 const path = require('path');
+const os = require('os');
 const ROOT = path.join(__dirname, '..');
 const fs = require('fs');
 const { registerIpc } = require('../lib/ipc');
 
-const DIR = 'C:/Users/alex/AppData/Local/Temp/opencode/keycut-test';
+const DIR = path.join(os.tmpdir(), 'keycut-test');
 const SRC = path.join(DIR, 'test.mp4');
 
 let pass = 0, fail = 0;
@@ -561,6 +562,18 @@ app.whenReady().then(async () => {
   await js(`window.__app.prevBlock();`);
   const pbAdj = await js(`window.__app.state.cursor`);
   check('prev block returns to start', near(pbAdj, 0));
+
+  console.log('[28b] block jump back from the end');
+  await js(`window.__app.model.reset(${DUR}); window.__app.model.snapshot(); window.__app.refreshActiveKeys(); window.__app.timeline.selectedIndex = null;`);
+  await js(`window.__app.seekTo(${k1}); window.__app.cut();`);
+  const endCut = await js(`(() => { const a = window.__app, s = a.state; const ok = a.model.split(s.duration - 0.5 / (s.fps || 30)); a.refreshActiveKeys(); return ok; })()`);
+  await js(`window.__app.seekTo(${DUR}); window.__app.prevBlock();`);
+  const pbEnd = await js(`window.__app.state.cursor`);
+  check('cut on the final frame created', endCut === true);
+  check('prev block from the end skips the block starting on the final frame', near(pbEnd, k1));
+  await js(`window.__app.prevBlock();`);
+  const pbEnd2 = await js(`window.__app.state.cursor`);
+  check('prev block keeps moving on repeated presses', near(pbEnd2, 0));
 
   console.log('[29] merge undo/redo');
   await js(`window.__app.model.reset(${DUR}); window.__app.model.snapshot(); window.__app.refreshActiveKeys(); window.__app.timeline.selectedIndex = null;`);
