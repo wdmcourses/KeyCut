@@ -4846,11 +4846,15 @@ frameDeleted(t) {
     const cuts = this.model.cuts;
     const deleted = this.model.deleted;
     const t = this.state.cursor;
+    const end = this.state.duration || 0;
+    const keys = this.state.activeKeys || this.state.keyTimes;
     let best = null;
     for (let i = 0; i < deleted.length; i++) {
       if (deleted[i]) continue;
       const s = cuts[i];
-      if (s < t - 1e-6) best = s; else break;
+      if (s >= t - 1e-6) break;
+      if (end > 0 && endSnap(s, end, keys, this.state.fps) >= end) continue;
+      best = s;
     }
     if (best != null) this.seekTo(best);
     else this.setStatus('No previous block');
