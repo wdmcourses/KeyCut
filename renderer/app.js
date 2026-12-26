@@ -4619,6 +4619,8 @@ frameDeleted(t) {
     if (idx >= keys.length) idx = keys.length - 1;
     if (keys[idx] >= t - 1e-6) idx--;
     while (idx >= 0 && Math.abs(keys[idx] - t) < 1e-6) idx--;
+    const end = this.state.duration || 0;
+    while (idx >= 0 && end > 0 && endSnap(keys[idx], end, keys, this.state.fps) >= end) idx--;
     if (idx >= 0) this.seekTo(keys[idx]);
   },
 

@@ -101,6 +101,43 @@ app.whenReady().then(async () => {
   const expPrev = [...akArr].reverse().find((k) => k < c1 - 1e-6);
   check('prev keyframe matches active key list', Math.abs(c2 - expPrev) < 1e-6);
 
+  console.log('[3b] keyframe jump back from the end');
+  const rawKeys = await js(`window.__app.state.keyTimes`);
+  const expBeforeLast = rawKeys.length >= 2 ? rawKeys[rawKeys.length - 2] : null;
+  await js(`window.__app.state.activeKeys = null; window.__app.state.cursor = window.__app.state.duration; window.__app.prevKeyframe();`);
+  const ce1 = await js(`window.__app.state.cursor`);
+  await js(`window.__app.refreshActiveKeys()`);
+  check('prev keyframe from the end lands on the key before the last one', expBeforeLast != null && Math.abs(ce1 - expBeforeLast) < 1e-6);
+  const expLast = rawKeys.length >= 1 ? rawKeys[rawKeys.length - 1] : null;
+  await js(`(() => { const app = window.__app, s = app.state; const ks = s.keyTimes.slice(); ks.push(s.duration - 0.5 / Math.max(1, s.fps || 30)); s.keyTimes = ks; app.refreshActiveKeys(); s.cursor = s.duration; app.prevKeyframe(); })()`);
+  const ce2 = await js(`window.__app.state.cursor`);
+  await js(`window.__app.state.keyTimes = ${JSON.stringify(rawKeys)}; window.__app.refreshActiveKeys()`);
+  check('prev keyframe from the end skips a last keyframe that sits on the final frame', expLast != null && Math.abs(ce2 - expLast) < 1e-6);
+  const expEndPrev = akArr.length >= 2 ? akArr[akArr.length - 2] : null;
+  const endState = await js(`(async () => {
+    const app = window.__app, v = app.video;
+    const wasMuted = v.muted;
+    v.muted = true;
+    app.seekTo(app.state.duration - 0.4);
+    await new Promise((r) => setTimeout(r, 400));
+    await v.play();
+    const reached = await new Promise((r) => {
+      if (v.ended) return r(true);
+      const timer = setTimeout(() => r(false), 6000);
+      v.addEventListener('ended', () => { clearTimeout(timer); r(true); }, { once: true });
+    });
+    const pausedAtEnd = v.paused;
+    app.handleFrameNav(-1);
+    app.releaseFrameNav();
+    const afterStep = app.state.cursor;
+    await new Promise((r) => setTimeout(r, 800));
+    v.muted = wasMuted;
+    return { reached, pausedAtEnd, afterStep, later: app.state.cursor, pausedLater: v.paused, endedLater: v.ended };
+  })()`);
+  check('playback reached the end', endState.reached === true);
+  check('prev keyframe from the ended video lands on the previous key', expEndPrev != null && Math.abs(endState.afterStep - expEndPrev) < 1e-6);
+  check('jump back from the end stays paused instead of resuming playback', endState.pausedLater === true && endState.endedLater === false && Math.abs(endState.later - endState.afterStep) < 0.05);
+
   
   console.log('[4] project save/load via IPC');
   await js(`window.__app.state.projectPath = '${PROJ.replace(/\\/g, '\\\\')}'; window.__app.saveProject();`);
